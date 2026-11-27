@@ -1,0 +1,24 @@
+name: Build macOS Background Target
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Swift release binary
+        run: swift build -c release
+      - name: Package macOS daemon ZIP
+        run: |
+          mkdir -p out_mac
+          cp .build/release/RemoteTargetMacDaemon out_mac/
+          ditto -c -k --sequesterRsrc --keepParent out_mac/RemoteTargetMacDaemon out_mac/RemoteTargetMacDaemon-macos.zip
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-target-macos-daemon
+          path: out_mac/RemoteTargetMacDaemon-macos.zip
